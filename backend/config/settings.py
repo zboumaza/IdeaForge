@@ -19,8 +19,18 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',  # Needed for logout (blacklisting refresh tokens)
     'corsheaders',
-    # Our apps (we will add these one by one)
+    'django.contrib.postgres',  # Required for SearchVectorField (full-text search)
+    # Our apps
+    'accounts',
+    'ideas',
+    'teams',
+    'notifications',
+    'plans',
+    'tasks',
+    'problems',
+    'messaging',
 ]
 
 MIDDLEWARE = [
@@ -93,6 +103,24 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    # Use our custom exception handler so all errors use the envelope format
+    'EXCEPTION_HANDLER': 'ideas.exception_handler.custom_exception_handler',
+}
+
+# Tell Django to use our custom User model instead of the built-in one
+# CRITICAL: This MUST be set BEFORE running any migrations
+AUTH_USER_MODEL = 'accounts.User'
+
+# JWT Configuration (spec: 15 min access, 7 day refresh)
+# NOTE: Using 24h access token for development convenience.
+# Change back to 15 minutes for production.
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=24),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': False,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 # Redis & Celery

@@ -39,8 +39,60 @@ Instead, it will copy all the configuration files and the transitive dependencie
 
 You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
 
-## Learn More
+# IdeaForge
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+A collaborative idea management platform — submit ideas, form teams, create plans and tasks.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Stack
+- **Backend**: Python 3.12, Django, DRF, PostgreSQL 16, Redis, Celery  
+- **Frontend**: React + TypeScript  
+
+---
+
+## Prerequisites
+- Python 3.12
+- Node.js 18+
+- PostgreSQL 16
+- Redis
+
+---
+
+## Setup
+
+### 1. Database
+```bash
+psql -U postgres
+CREATE DATABASE ideaforge_db;
+CREATE USER ideaforge_user WITH PASSWORD 'ideaforge_pass';
+GRANT ALL PRIVILEGES ON DATABASE ideaforge_db TO ideaforge_user;
+\q
+```
+
+### 2. Backend
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser  # optional, for admin panel
+python manage.py runserver
+```
+
+### 3. Redis + Celery (for notifications)
+```bash
+redis-server
+celery -A backend worker -l info
+```
+
+### 4. Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 5. Access
+- Frontend: http://localhost:5173  
+- Backend API: http://localhost:8000  
+- Admin: http://localhost:8000/admin
